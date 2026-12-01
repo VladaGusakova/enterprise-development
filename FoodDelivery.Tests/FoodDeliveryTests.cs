@@ -1,3 +1,4 @@
+using FoodDelivery.Domain.Data;
 using FoodDelivery.Domain.Enums;
 
 namespace FoodDelivery.Tests;

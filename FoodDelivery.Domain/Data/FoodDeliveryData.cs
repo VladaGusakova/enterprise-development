@@ -1,20 +1,47 @@
-﻿using FoodDelivery.Domain.Model;
 using FoodDelivery.Domain.Enums;
+using FoodDelivery.Domain.Model;
 using FoodDelivery.Domain.Services;
 
-namespace FoodDelivery.Tests;
+namespace FoodDelivery.Domain.Data;
 
 /// <summary>
-/// Тестовый набор данных службы доставки еды
+/// Тестовый набор данных службы доставки еды для сидинга и модульных тестов
 /// </summary>
 public static class FoodDeliveryData
 {
+    /// <summary>
+    /// Список клиентов
+    /// </summary>
     public static List<Customer> Customers { get; }
+
+    /// <summary>
+    /// Список ресторанов
+    /// </summary>
     public static List<Restaurant> Restaurants { get; }
+
+    /// <summary>
+    /// Список курьеров
+    /// </summary>
     public static List<Courier> Couriers { get; }
+
+    /// <summary>
+    /// Список блюд
+    /// </summary>
     public static List<Dish> Dishes { get; }
+
+    /// <summary>
+    /// Список заказов
+    /// </summary>
     public static List<Order> Orders { get; }
+
+    /// <summary>
+    /// Список позиций заказов
+    /// </summary>
     public static List<OrderItem> OrderItems { get; }
+
+    /// <summary>
+    /// Список категорий блюд
+    /// </summary>
     public static List<DishCategory> Categories { get; }
 
     static FoodDeliveryData()
@@ -117,7 +144,6 @@ public static class FoodDeliveryData
                 DeliveryAddress = "ул. Ленина 1",
                 PaymentMethod = PaymentMethod.Card
             },
-
             new Order
             {
                 Id = 2,
@@ -134,7 +160,6 @@ public static class FoodDeliveryData
                 DeliveryAddress = "ул. Ленина 2",
                 PaymentMethod = PaymentMethod.Cash
             },
-
             new Order
             {
                 Id = 3,
@@ -151,7 +176,6 @@ public static class FoodDeliveryData
                 DeliveryAddress = "ул. Ленина 3",
                 PaymentMethod = PaymentMethod.Online
             },
-
             new Order
             {
                 Id = 4,
@@ -168,7 +192,6 @@ public static class FoodDeliveryData
                 DeliveryAddress = "ул. Ленина 4",
                 PaymentMethod = PaymentMethod.Card
             },
-
             new Order
             {
                 Id = 5,
@@ -185,7 +208,6 @@ public static class FoodDeliveryData
                 DeliveryAddress = "ул. Ленина 5",
                 PaymentMethod = PaymentMethod.Cash
             },
-
             new Order
             {
                 Id = 6,
@@ -202,7 +224,6 @@ public static class FoodDeliveryData
                 DeliveryAddress = "ул. Ленина 6",
                 PaymentMethod = PaymentMethod.Online
             },
-
             new Order
             {
                 Id = 7,
@@ -219,7 +240,6 @@ public static class FoodDeliveryData
                 DeliveryAddress = "ул. Ленина 7",
                 PaymentMethod = PaymentMethod.Card
             },
-
             new Order
             {
                 Id = 11,
@@ -236,7 +256,6 @@ public static class FoodDeliveryData
                 DeliveryAddress = "ул. Ленина 1",
                 PaymentMethod = PaymentMethod.Online
             },
-
             new Order
             {
                 Id = 12,
@@ -247,13 +266,12 @@ public static class FoodDeliveryData
                 CourierId = 2,
                 Courier = Couriers[1],
                 CreatedAt = new DateTime(2024, 5, 22, 19, 30, 0),
-                DeliveredAt = new DateTime(2024, 5, 22, 20, 05, 0),
+                DeliveredAt = new DateTime(2024, 5, 22, 20, 5, 0),
                 Status = OrderStatus.Delivered,
                 DeliveryFee = 110,
                 DeliveryAddress = "ул. Ленина 2",
                 PaymentMethod = PaymentMethod.Cash
             },
-
             new Order
             {
                 Id = 13,
@@ -270,7 +288,6 @@ public static class FoodDeliveryData
                 DeliveryAddress = "ул. Ленина 3",
                 PaymentMethod = PaymentMethod.Card
             },
-
             new Order
             {
                 Id = 14,
@@ -287,7 +304,6 @@ public static class FoodDeliveryData
                 DeliveryAddress = "ул. Ленина 3",
                 PaymentMethod = PaymentMethod.Online
             },
-
             new Order
             {
                 Id = 15,
@@ -327,7 +343,7 @@ public static class FoodDeliveryData
             new OrderItem { Id = 17, OrderId = 15, Order = Orders[11], DishId = 10, Dish = Dishes[9], Quantity = 1, UnitPrice = 320 }
         ];
 
-         foreach (var order in Orders)
+        foreach (var order in Orders)
         {
             order.Items = [.. OrderItems.Where(i => i.OrderId == order.Id)];
             order.Total = OrderCostCalculator.CalculateTotal(order);
