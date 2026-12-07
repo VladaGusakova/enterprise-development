@@ -14,7 +14,9 @@ public class FoodDeliveryDbContextFactory : IDesignTimeDbContextFactory<FoodDeli
     public FoodDeliveryDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<FoodDeliveryDbContext>();
-        optionsBuilder.UseMySQL("server=localhost;port=3306;database=fooddeliverydb;user=root;");
+        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__fooddeliverydb")
+            ?? throw new InvalidOperationException("Строка подключения 'fooddeliverydb' не задана.");
+        optionsBuilder.UseMySQL(connectionString);
         return new FoodDeliveryDbContext(optionsBuilder.Options);
     }
 }

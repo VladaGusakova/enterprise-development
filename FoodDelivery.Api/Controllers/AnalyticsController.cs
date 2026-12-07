@@ -39,7 +39,7 @@ public class AnalyticsController(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetTopRestaurantsByOrderCount), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -62,7 +62,7 @@ public class AnalyticsController(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetOrdersWithMinDeliveryTime), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -85,7 +85,7 @@ public class AnalyticsController(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetCustomersByRestaurantOrderedByFullName), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -116,7 +116,7 @@ public class AnalyticsController(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetOrderSummaryByCategoryForPeriod), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -139,7 +139,7 @@ public class AnalyticsController(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetCustomerWithMaxSpendOnDelivery), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -162,7 +162,7 @@ public class AnalyticsController(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetCancelledOrders), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -191,7 +191,7 @@ public class AnalyticsController(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetTopMostOrderedDishesInDeliveredOrders), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -223,7 +223,7 @@ public class AnalyticsController(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetCourierOrdersForPeriod), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -246,7 +246,7 @@ public class AnalyticsController(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetOrderCountByTransportType), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 }

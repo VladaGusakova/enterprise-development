@@ -131,7 +131,6 @@ public class OrderItemService(
 
         var allItems = await orderItemRepository.ReadAll();
         var orderItems = allItems.Where(item => item.OrderId == orderId).ToList();
-        order.Items = orderItems;
         order.Total = OrderCostCalculator.CalculateTotal(orderItems, order.DeliveryFee);
         await orderRepository.Update(order);
     }

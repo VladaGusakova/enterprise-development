@@ -45,7 +45,7 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(Create), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -79,7 +79,7 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(Edit), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -87,8 +87,8 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
     /// Удаление записи по идентификатору
     /// </summary>
     [HttpDelete("{id}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Delete(TKey id)
     {
@@ -97,12 +97,12 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
         {
             var res = await appService.Delete(id);
             logger.LogInformation("{Method} method of {Controller} executed successfully", nameof(Delete), GetType().Name);
-            return res ? Ok() : NoContent();
+            return res ? NoContent() : NotFound($"Запись с идентификатором {id} не найдена");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(Delete), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -124,7 +124,7 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetAll), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 
@@ -133,7 +133,7 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
     /// </summary>
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<TDto>> Get(TKey id)
     {
@@ -142,12 +142,12 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
         {
             var res = await appService.Get(id);
             logger.LogInformation("{Method} method of {Controller} executed successfully", nameof(Get), GetType().Name);
-            return res is not null ? Ok(res) : NoContent();
+            return res is not null ? Ok(res) : NotFound($"Запись с идентификатором {id} не найдена");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(Get), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 }

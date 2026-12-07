@@ -53,6 +53,7 @@ public class DishEfCoreRepository(FoodDeliveryDbContext context) : IRepository<D
     public async Task<IList<Dish>> ReadAll()
     {
         return await context.Dishes
+            .AsNoTracking()
             .Include(d => d.Category)
             .Include(d => d.Restaurant)
             .ToListAsync();

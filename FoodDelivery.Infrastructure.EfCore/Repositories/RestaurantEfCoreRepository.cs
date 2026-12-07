@@ -52,6 +52,7 @@ public class RestaurantEfCoreRepository(FoodDeliveryDbContext context) : IReposi
     public async Task<IList<Restaurant>> ReadAll()
     {
         return await context.Restaurants
+            .AsNoTracking()
             .Include(r => r.Dishes)
             .ToListAsync();
     }

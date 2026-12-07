@@ -51,6 +51,7 @@ public class CourierEfCoreRepository(FoodDeliveryDbContext context) : IRepositor
     public async Task<IList<Courier>> ReadAll()
     {
         return await context.Couriers
+            .AsNoTracking()
             .ToListAsync();
     }
 

@@ -31,7 +31,7 @@ public class OrderController(
         catch (Exception ex)
         {
             logger.LogError(ex, "An exception happened during {Method} method of {Controller}", nameof(GetOrderItems), GetType().Name);
-            return StatusCode(StatusCodes.Status500InternalServerError, $"{ex.Message}\n\r{ex.InnerException?.Message}");
+            return StatusCode(StatusCodes.Status500InternalServerError, "Произошла внутренняя ошибка сервера");
         }
     }
 }
