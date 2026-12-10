@@ -11,11 +11,12 @@ namespace FoodDelivery.Application.Services;
 /// Служба для CRUD-операций над заказами
 /// </summary>
 public class OrderService(
-    IRepository<Order, int> orderRepository,
+    IOrderRepository orderRepository,
     IRepository<OrderItem, int> orderItemRepository,
     IRepository<Customer, int> customerRepository,
     IRepository<Restaurant, int> restaurantRepository,
-    IRepository<Courier, int> courierRepository) : IOrderService
+    IRepository<Courier, int> courierRepository,
+    IRepository<Dish, int> dishRepository) : IOrderService
 {
     /// <summary>
     /// Создание новой записи
@@ -34,6 +35,30 @@ public class OrderService(
                 ?? throw new KeyNotFoundException($"Курьер с идентификатором {dto.CourierId.Value} не найден");
         }
 
+        var items = new List<OrderItem>(dto.Items.Count);
+        foreach (var itemDto in dto.Items)
+        {
+            if (itemDto.Quantity <= 0)
+            {
+                throw new ArgumentException("Количество единиц блюда должно быть положительным");
+            }
+
+            if (itemDto.UnitPrice < 0)
+            {
+                throw new ArgumentException("Цена блюда не может быть отрицательной");
+            }
+
+            _ = await dishRepository.Read(itemDto.DishId)
+                ?? throw new KeyNotFoundException($"Блюдо с идентификатором {itemDto.DishId} не найдено");
+
+            items.Add(new OrderItem
+            {
+                DishId = itemDto.DishId,
+                Quantity = itemDto.Quantity,
+                UnitPrice = itemDto.UnitPrice
+            });
+        }
+
         var order = new Order
         {
             CustomerId = customer.Id,
@@ -44,13 +69,95 @@ public class OrderService(
             DeliveryAddress = dto.DeliveryAddress,
             Status = dto.Status,
             PaymentMethod = dto.PaymentMethod,
-            DeliveryFee = dto.DeliveryFee
+            DeliveryFee = dto.DeliveryFee,
+            Items = items
         };
 
         order.Total = OrderCostCalculator.CalculateTotal(order);
 
         var created = await orderRepository.Create(order);
         return created.ToDto();
+    }
+
+    /// <summary>
+    /// Пакетное создание списка заказов
+    /// </summary>
+    public async Task<IList<OrderDto>> CreateBatch(IList<OrderCreateUpdateDto> dtos)
+    {
+        if (dtos.Count == 0)
+        {
+            return [];
+        }
+
+        var customerIds = (await customerRepository.ReadAll()).Select(c => c.Id).ToHashSet();
+        var restaurantIds = (await restaurantRepository.ReadAll()).Select(r => r.Id).ToHashSet();
+        var courierIds = (await courierRepository.ReadAll()).Select(c => c.Id).ToHashSet();
+        var dishIds = (await dishRepository.ReadAll()).Select(d => d.Id).ToHashSet();
+
+        var orders = new List<Order>(dtos.Count);
+        foreach (var dto in dtos)
+        {
+            if (!customerIds.Contains(dto.CustomerId))
+            {
+                throw new KeyNotFoundException($"Клиент с идентификатором {dto.CustomerId} не найден");
+            }
+
+            if (!restaurantIds.Contains(dto.RestaurantId))
+            {
+                throw new KeyNotFoundException($"Ресторан с идентификатором {dto.RestaurantId} не найден");
+            }
+
+            if (dto.CourierId.HasValue && !courierIds.Contains(dto.CourierId.Value))
+            {
+                throw new KeyNotFoundException($"Курьер с идентификатором {dto.CourierId.Value} не найден");
+            }
+
+            var items = new List<OrderItem>(dto.Items.Count);
+            foreach (var itemDto in dto.Items)
+            {
+                if (itemDto.Quantity <= 0)
+                {
+                    throw new ArgumentException("Количество единиц блюда должно быть положительным");
+                }
+
+                if (itemDto.UnitPrice < 0)
+                {
+                    throw new ArgumentException("Цена блюда не может быть отрицательной");
+                }
+
+                if (!dishIds.Contains(itemDto.DishId))
+                {
+                    throw new KeyNotFoundException($"Блюдо с идентификатором {itemDto.DishId} не найдено");
+                }
+
+                items.Add(new OrderItem
+                {
+                    DishId = itemDto.DishId,
+                    Quantity = itemDto.Quantity,
+                    UnitPrice = itemDto.UnitPrice
+                });
+            }
+
+            var order = new Order
+            {
+                CustomerId = dto.CustomerId,
+                RestaurantId = dto.RestaurantId,
+                CourierId = dto.CourierId,
+                CreatedAt = dto.CreatedAt,
+                DeliveredAt = dto.DeliveredAt,
+                DeliveryAddress = dto.DeliveryAddress,
+                Status = dto.Status,
+                PaymentMethod = dto.PaymentMethod,
+                DeliveryFee = dto.DeliveryFee,
+                Items = items
+            };
+
+            order.Total = OrderCostCalculator.CalculateTotal(order);
+            orders.Add(order);
+        }
+
+        var created = await orderRepository.CreateRange(orders);
+        return [.. created.Select(order => order.ToDto())];
     }
 
     /// <summary>

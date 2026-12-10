@@ -11,4 +11,9 @@ public interface IOrderService : IApplicationService<OrderDto, OrderCreateUpdate
     /// Получить список позиций указанного заказа
     /// </summary>
     public Task<IList<OrderItemDto>> GetOrderItems(int orderId);
+
+    /// <summary>
+    /// Пакетное создание списка заказов
+    /// </summary>
+    public Task<IList<OrderDto>> CreateBatch(IList<OrderCreateUpdateDto> dtos);
 }

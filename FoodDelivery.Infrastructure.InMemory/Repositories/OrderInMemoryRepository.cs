@@ -7,18 +7,51 @@ namespace FoodDelivery.Infrastructure.InMemory.Repositories;
 /// <summary>
 /// Репозиторий заказов в оперативной памяти
 /// </summary>
-public class OrderInMemoryRepository : IRepository<Order, int>
+public class OrderInMemoryRepository(IRepository<OrderItem, int>? orderItemRepository = null) : IOrderRepository
 {
     private readonly List<Order> _orders = [.. FoodDeliveryData.Orders];
 
     /// <summary>
     /// Создание новой записи
     /// </summary>
-    public Task<Order> Create(Order entity)
+    public async Task<Order> Create(Order entity)
     {
         entity.Id = _orders.Count > 0 ? _orders.Max(o => o.Id) + 1 : 1;
+        foreach (var item in entity.Items)
+        {
+            item.OrderId = entity.Id;
+            if (orderItemRepository is not null)
+            {
+                await orderItemRepository.Create(item);
+            }
+        }
+
         _orders.Add(entity);
-        return Task.FromResult(entity);
+        return entity;
+    }
+
+    /// <summary>
+    /// Пакетное создание списка заказов
+    /// </summary>
+    public async Task<IList<Order>> CreateRange(IList<Order> entities)
+    {
+        var nextId = _orders.Count > 0 ? _orders.Max(o => o.Id) + 1 : 1;
+        foreach (var entity in entities)
+        {
+            entity.Id = nextId++;
+            foreach (var item in entity.Items)
+            {
+                item.OrderId = entity.Id;
+                if (orderItemRepository is not null)
+                {
+                    await orderItemRepository.Create(item);
+                }
+            }
+
+            _orders.Add(entity);
+        }
+
+        return entities;
     }
 
     /// <summary>

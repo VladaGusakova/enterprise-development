@@ -7,7 +7,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Repositories;
 /// <summary>
 /// EF Core репозиторий для работы с заказами
 /// </summary>
-public class OrderEfCoreRepository(FoodDeliveryDbContext context) : IRepository<Order, int>
+public class OrderEfCoreRepository(FoodDeliveryDbContext context) : IOrderRepository
 {
     /// <summary>
     /// Создание новой записи
@@ -15,9 +15,38 @@ public class OrderEfCoreRepository(FoodDeliveryDbContext context) : IRepository<
     public async Task<Order> Create(Order entity)
     {
         entity.Id = 0;
+        foreach (var item in entity.Items)
+        {
+            item.Id = 0;
+        }
+
         var result = await context.Orders.AddAsync(entity);
         await context.SaveChangesAsync();
         return (await Read(result.Entity.Id))!;
+    }
+
+    /// <summary>
+    /// Пакетное создание списка заказов за одно сохранение в базу данных
+    /// </summary>
+    public async Task<IList<Order>> CreateRange(IList<Order> entities)
+    {
+        if (entities.Count == 0)
+        {
+            return [];
+        }
+
+        foreach (var entity in entities)
+        {
+            entity.Id = 0;
+            foreach (var item in entity.Items)
+            {
+                item.Id = 0;
+            }
+        }
+
+        await context.Orders.AddRangeAsync(entities);
+        await context.SaveChangesAsync();
+        return entities;
     }
 
     /// <summary>

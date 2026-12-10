@@ -51,4 +51,9 @@ public class OrderCreateUpdateDto
     /// Стоимость доставки
     /// </summary>
     public required decimal DeliveryFee { get; set; }
+
+    /// <summary>
+    /// Список позиций заказа
+    /// </summary>
+    public IList<OrderContractItemDto> Items { get; set; } = [];
 }

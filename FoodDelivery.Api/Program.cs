@@ -1,7 +1,9 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
+using FoodDelivery.Api.Grpc;
 using FoodDelivery.Application.Contracts.Dto;
 using FoodDelivery.Application.Contracts.Interfaces;
+using FoodDelivery.Application.Contracts.Protos;
 using FoodDelivery.Application.Services;
 using FoodDelivery.Domain.Interfaces;
 using FoodDelivery.Domain.Model;
@@ -24,7 +26,9 @@ builder.Services.AddScoped<IRepository<Restaurant, int>, RestaurantEfCoreReposit
 builder.Services.AddScoped<IRepository<Dish, int>, DishEfCoreRepository>();
 builder.Services.AddScoped<IRepository<Customer, int>, CustomerEfCoreRepository>();
 builder.Services.AddScoped<IRepository<Courier, int>, CourierEfCoreRepository>();
-builder.Services.AddScoped<IRepository<Order, int>, OrderEfCoreRepository>();
+builder.Services.AddScoped<OrderEfCoreRepository>();
+builder.Services.AddScoped<IRepository<Order, int>>(sp => sp.GetRequiredService<OrderEfCoreRepository>());
+builder.Services.AddScoped<IOrderRepository>(sp => sp.GetRequiredService<OrderEfCoreRepository>());
 builder.Services.AddScoped<IRepository<OrderItem, int>, OrderItemEfCoreRepository>();
 
 builder.Services.AddScoped<IDishCategoryService, DishCategoryService>();
@@ -35,6 +39,16 @@ builder.Services.AddScoped<ICourierService, CourierService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IApplicationService<OrderItemDto, OrderItemCreateUpdateDto, int>, OrderItemService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+
+var generatorScheme = !string.IsNullOrWhiteSpace(builder.Configuration["services:fooddelivery-generator:http:0"])
+    ? "http"
+    : "https";
+
+builder.Services.AddGrpcClient<OrderGeneratorService.OrderGeneratorServiceClient>(options =>
+{
+    options.Address = new Uri($"{generatorScheme}://fooddelivery-generator");
+});
+builder.Services.AddHostedService<OrderGeneratorGrpcClient>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>

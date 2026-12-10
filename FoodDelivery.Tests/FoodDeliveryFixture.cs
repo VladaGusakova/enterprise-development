@@ -60,15 +60,15 @@ public class FoodDeliveryFixture
         var dishRepo = new DishInMemoryRepository();
         var customerRepo = new CustomerInMemoryRepository();
         var courierRepo = new CourierInMemoryRepository();
-        var orderRepo = new OrderInMemoryRepository();
         var orderItemRepo = new OrderItemInMemoryRepository();
+        var orderRepo = new OrderInMemoryRepository(orderItemRepo);
 
         CategoryService = new DishCategoryService(categoryRepo, dishRepo);
         RestaurantService = new RestaurantService(restaurantRepo, dishRepo, orderRepo);
         DishService = new DishService(dishRepo, categoryRepo, restaurantRepo);
         CustomerService = new CustomerService(customerRepo, orderRepo);
         CourierService = new CourierService(courierRepo, orderRepo);
-        OrderService = new OrderService(orderRepo, orderItemRepo, customerRepo, restaurantRepo, courierRepo);
+        OrderService = new OrderService(orderRepo, orderItemRepo, customerRepo, restaurantRepo, courierRepo, dishRepo);
         OrderItemService = new OrderItemService(orderItemRepo, orderRepo, dishRepo);
         AnalyticsService = new AnalyticsService(categoryRepo, restaurantRepo, orderRepo, orderItemRepo);
     }
