@@ -70,4 +70,10 @@
 * Создана миграция `Initial`, которая автоматически применяется при старте приложения в среде разработки (`db.Database.MigrateAsync()`).
 * Настроена оркестрация через **.NET Aspire** (`FoodDelivery.AppHost` и `FoodDelivery.ServiceDefaults`): запуск контейнера MySQL с томом данных и передача строки подключения в `FoodDelivery.Api` с ожиданием готовности БД (`WaitFor`).
 
+### Сервис генерации данных (Bogus + потоковый gRPC)
+* Описан protobuf-контракт `orders.proto` в `FoodDelivery.Application.Contracts` для серверного потокового gRPC-взаимодействия (`OrderGeneratorService.GetOrderStream`).
+* Реализовано отдельное приложение `FoodDelivery.Generator` (без зависимостей от серверных проектов, кроме библиотеки контрактов и `FoodDelivery.ServiceDefaults`), генерирующее заказы с позициями при помощи Bogus (`Faker`, локаль `ru`) и отправляющее их пачками по gRPC-стриму с настраиваемыми параметрами `BatchSize`, `PayloadLimit` и `WaitTime`.
+* В `FoodDelivery.Api` реализована фоновая служба `OrderGeneratorGrpcClient` (`BackgroundService`), подключающаяся к генератору через Aspire Service Discovery с обработкой ошибок и повторными попытками, и атомарно сохраняющая полученные пачки заказов с расчётом суммы в MySQL (`CreateBatch` / `CreateRange`).
+* В `FoodDelivery.AppHost` добавлен запуск сервиса `fooddelivery-generator` и его связывание с `fooddelivery-api`.
+
 
